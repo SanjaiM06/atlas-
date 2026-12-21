@@ -2,34 +2,82 @@
 <style>
 *{box-sizing:border-box}body{margin:0;color:#daf6ff;font:13px Consolas,monospace;--c:#53e5ff;background:radial-gradient(ellipse at 50% 40%,#07325370,transparent 60%),linear-gradient(#498bb50b 1px,transparent 1px),linear-gradient(90deg,#498bb50b 1px,transparent 1px),#020912;background-size:auto,32px 32px,32px 32px,auto}main{max-width:1350px;margin:auto;padding:0 4vw;text-align:center}header,section,form,footer,.row{display:flex;align-items:center;justify-content:space-between}header,footer{height:70px;border-bottom:1px solid #204759;letter-spacing:2px;color:#8cb9ce}h1{letter-spacing:.36em;color:white;font:600 25px Arial;letter-spacing:.36em;text-shadow:0 0 18px #24ceff;margin:0}button,input{font:inherit;color:inherit;background:#061624;border:1px solid #28556b;padding:12px;cursor:pointer;border-radius:5px}button:hover,button:focus-visible{border-color:var(--c);color:white;background:#103148}b,#state{color:var(--c)}section{position:relative;min-height:300px}canvas{width:min(56%,56vh);aspect-ratio:1;display:block;margin:auto}aside{position:absolute;left:0;width:20%;text-align:left;border-top:1px solid #39728a;padding:18px 0;background:linear-gradient(130deg,#0b233577,transparent 80%)}aside:last-child{left:auto;right:0}h3{color:var(--c);font-size:11px;letter-spacing:2px;margin:0 0 20px}aside button,.row{display:flex;justify-content:space-between;width:100%;background:none;border:none;border-bottom:1px solid #194057;text-align:left;padding:14px 6px;border-radius:0}.row{color:#83a8bd}.row span{color:white}aside button:after{content:'↗';color:var(--c)}#state{letter-spacing:4px;font-weight:bold}#answer{font:18px/1.45 system-ui;margin:11px auto;max-width:670px;min-height:30px;max-height:130px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}form{margin:18px auto 12px;max-width:630px;gap:8px}input{cursor:text;flex:1;min-width:0;font:16px system-ui;padding:15px}#mic{border-radius:50%;width:62px;height:62px;border:1px solid var(--c);box-shadow:0 0 22px #00bfff33,inset 0 0 18px #00bfff42;color:var(--c)}#mic[aria-pressed=true]{background:#006687}#send{height:54px;color:var(--c);font-size:20px}footer{border-top:1px solid #204759;border-bottom:none;margin-top:24px;font-size:11px}small{color:#8db4c8;letter-spacing:0}#heard{color:#91b7cb;margin:8px;overflow-wrap:anywhere}#heard:empty{display:none}#clock{font-size:18px}#mist{color:#ffb899}
 @media(max-width:800px){header,footer{font-size:10px;letter-spacing:0;height:56px}#clock{font-size:12px}header button{padding:7px}h1{font-size:17px}section{display:block}canvas{width:min(90vw,48vh)}aside:last-child{display:none}aside{display:flex;width:100%;position:static;border:none;padding:0}aside button{font-size:12px;text-align:center;display:block;padding:10px 1px}aside button:after,h3{display:none}main{padding:0 3vw}#state{margin-top:15px}footer{margin-top:15px}}
+
+body{background-color:#010509;background-size:auto,23px 23px,23px 23px,auto}
+main{position:relative;margin:1.5vh auto;padding:0 3vw;width:97%;max-width:1700px;min-height:97vh;border:1px solid #4d94b5;box-shadow:inset 0 0 50px #00588b40;display:flex;flex-direction:column;justify-content:space-evenly}
+main:before,main:after{content:"";position:absolute;inset:-2px;pointer-events:none;background:linear-gradient(110deg,#ddfaff,#31bfff,#fff);clip-path:polygon(0 0,8% 0,8% 3px,3px 3px,3px 12%,0 12%,0 0,100% 0,100% 12%,calc(100% - 3px) 12%,calc(100% - 3px) 3px,92% 3px,92% 0)}
+main:after{transform:rotate(180deg)}
+header{height:58px;border:0;position:relative}
+h1{position:absolute;left:50%;transform:translateX(-50%) scaleX(1.35);font:bold clamp(22px,3.5vh,42px) Arial;letter-spacing:.18em;text-shadow:0 0 10px #279eff,0 0 30px #33cbff}
+h1:before,h1:after{content:"";position:absolute;top:10%;right:110%;height:70%;width:10vw;border:1px solid #77c9ec;border-right:0;transform:skew(38deg);background:linear-gradient(90deg,#138aca33,transparent)}
+h1:after{right:auto;left:110%;transform:scaleX(-1) skew(38deg)}
+section{background:radial-gradient(circle closest-side,#0076af50,transparent)}
+section:before,section:after{content:"";height:1px;width:100%;position:absolute;top:22%;background:linear-gradient(90deg,#50ccff,transparent 40%,transparent 60%,#50ccff);filter:drop-shadow(0 0 4px #06baff);pointer-events:none}
+section:after{top:78%}
+canvas{width:min(60%,62vh);z-index:1}
+aside{width:21%;padding:14px 12px;border:1px solid #336c87;background:linear-gradient(125deg,#0b324b99,#020e1c99);box-shadow:inset 0 0 15px #15394e;z-index:2}
+aside:before,aside:after{content:"";position:absolute;width:45%;height:2px;top:-2px;left:0;background:#a7edff;box-shadow:0 0 7px #00aeff}
+aside:after{left:auto;right:0;top:auto;bottom:-2px}
+h3{text-align:left;padding:0 6px;margin:0 0 8px;letter-spacing:1.6px}
+.row,aside button{padding:clamp(9px,1.5vh,18px) 6px}
+#state{color:#91f7ff;text-shadow:0 0 10px cyan}
+#answer{margin:5px auto;min-height:24px;font-size:16px}
+#heard{margin:2px}
+form{margin:5px auto;display:grid;grid-template-columns:1fr 76px 1fr;width:min(640px,100%);align-items:center}
+#mic{margin:auto;background:radial-gradient(circle,#0a4869,#020917);color:white;border:2px solid #bcf6ff;box-shadow:0 0 16px #00acff88,inset 0 0 14px #009bfc}
+.wave{width:100%;height:42px;display:flex;gap:3px;align-items:center;justify-content:center;mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.wave i{flex:1;background:#c6f7ff;box-shadow:0 0 6px #0af;min-height:2px}
+.entry{display:flex;width:min(510px,98%);margin:4px auto;border-bottom:1px solid #4089a8;background:#061726}
+input,#send{background:none;border:0;height:40px;padding:8px 14px;font-size:15px}
+#send{font-size:20px}
+footer{height:46px;margin:4px 0;border:0;gap:18px}
+footer button,#voice{padding:8px;background:none;border:0;color:#9bdefd}
+footer small{flex:1;font:12px system-ui}
+@media(max-width:800px){aside{position:relative;width:100%;padding:0;border:none}aside:before,aside:after,section:before,section:after,h1:after,h1:before{display:none}canvas{width:min(92vw,52vh)}footer{gap:1px;flex-wrap:wrap;height:auto}footer small{order:4;flex-basis:100%;padding:6px}h1{font-size:16px}#voice{font-size:11px;padding:0}#clock{font-size:11px}#answer{font-size:15px}main{padding:0 2vw}.wave{gap:1px}}
 </style>
 <main><header><h1>ATLAS</h1><time id=clock></time><button id=voice>◖ Audio on</button></header>
 <section><aside><h3>01 / QUICK COMMANDS</h3><button>System check</button><button>What time is it?</button><button>Flip a coin</button><button>Help</button></aside>
 <canvas width=1200 height=1200 aria-label="Animated triangular reactor"></canvas>
 <aside><h3>02 / TELEMETRY</h3><div class=row>Network<span id=net></span></div><div class=row>Session<span id=uptime></span></div><div class=row>Commands<span id=count>00</span></div><div class=row>Timer<span id=timer>—</span></div></aside></section>
 <div id=state>READY</div><div id=heard></div><div id=answer role=status>ATLAS online. How can I help?</div>
-<form><button type=button id=mic aria-label="Speak" aria-pressed=false><svg width=25 height=26 viewBox="0 0 24 24" stroke=currentColor stroke-width=1.8 fill=none><rect x=9 y=2 width=6 height=13 rx=3 /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button><input aria-label="Command" placeholder="Type a command or tap the mic" maxlength=400 autocomplete=off><button id=send aria-label="Send">➤</button></form>
-<small>Voice recognition may send audio to your browser’s speech service.</small><div id=mist></div>
-<footer>CLASSIC / WEB TEST <button id=stop>Stop audio</button><button id=clear>Reset session</button></footer></main>
+<form id=entry><div class=wave></div><button type=button id=mic aria-label="Speak" aria-pressed=false><svg width=25 height=26 viewBox="0 0 24 24" stroke=currentColor stroke-width=1.8 fill=none><rect x=9 y=2 width=6 height=13 rx=3 /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button><div class=wave></div></form><div class=entry><input form=entry aria-label="Command" placeholder="Type a command or tap the mic" maxlength=400 autocomplete=off><button form=entry id=send aria-label="Send">➤</button></div>
+<div id=mist></div><footer>ATLAS / 01<small>Voice recognition may send audio to your browser’s speech service.</small><button id=stop>Stop audio</button><button id=clear>Reset session</button></footer></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),cyan='#56e4ff',white='#def9ff',dark='#031020',synth=window.speechSynthesis,Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let start=Date.now(),due=0,num=0,mode='READY',rec=null,audio=!!synth,epoch=0,angle=0,last=0;
 function setMode(s){mode=s;$('#state').textContent=s;$('#mic').setAttribute('aria-pressed',!!rec)}
+const waves=[...document.querySelectorAll('.wave')].map(el=>Array.from({length:56},()=>el.appendChild(document.createElement('i'))));
 function frame(t){
 requestAnimationFrame(frame);if(t-last<32)return;
+waves.forEach((bars,k)=>bars.forEach((b,i)=>{let x=i-28;b.style.height=2+Math.exp(-x*x/230)*Math.abs(Math.sin(i*3.7+t/320+k)*Math.cos(i*.21-t/570))*(mode=='READY'?24:44)+'px'}))
 angle+=Math.min(60,t-last)*(mode=='READY'?.00011:.0006);last=t;
 let tau=2*Math.PI,pulse=(1+Math.sin(t/(mode=='READY'?650:92)))/2;
 c.setTransform(2,0,0,2,600,600);c.clearRect(-300,-300,600,600);
 function arc(r,a,b,w,color,glow=0){c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.shadowBlur=glow;c.shadowColor=cyan;c.arc(0,0,r,a,b);c.stroke();c.shadowBlur=0}
 function ring(r,n,w,ratio,col,offset=0){for(let i=0;i<n;i++)arc(r,offset+i*tau/n,offset+(i+ratio)*tau/n,w,col)}
 let bg=c.createRadialGradient(0,0,5,0,0,290);bg.addColorStop(0,'#15b9ff88');bg.addColorStop(.68,'#0c648c44');bg.addColorStop(1,'#00111c00');c.fillStyle=bg;c.fillRect(-300,-300,600,600);
-ring(276,4,2,.76,'#50829a',angle);ring(269,180,6,.16,'#6890ab',angle);ring(265,36,13,.07,white,angle);ring(249,6,4,.6,'#258baf',-angle);
-ring(220,32,39,.95,'#71b1c9',-angle);ring(220,32,36,.92,'#0a2032',-angle+.003);
-c.save();c.rotate(-angle+tau/64);c.textAlign='center';c.font='bold 11px monospace';c.fillStyle=white;for(let i=0;i<32;i++){c.fillText(String(i+1).padStart(2,'0'),0,-216);c.rotate(tau/32)}c.restore();
-arc(192,0,tau,4,cyan,20);ring(180,180,10,.36,white,angle*2);ring(180,36,18,.11,white,angle*2);arc(167,0,tau,5,white,16);arc(141,0,tau,43,dark);ring(141,18,36,.77,'#4285a4',angle);ring(141,18,32,.68,white,angle+.015);ring(141,18,30,.44,'white',angle+.057);
-c.save();c.scale(1+.025*pulse,1+.025*pulse);c.beginPath();c.moveTo(-114,-66);c.lineTo(114,-66);c.lineTo(0,132);c.closePath();c.fillStyle='#062038';c.fill();c.lineJoin='round';
-for(let [w,col] of [[54,'#020c17'],[39,'#006aa6'],[31,'#00bbfa'],[19,cyan],[6,white]]){c.shadowBlur=w==31?35:0;c.lineWidth=w;c.strokeStyle=col;c.stroke()}c.restore();
-arc(41,angle*5,angle*5+5,1,cyan);ring(34,30,4,.6,white,-angle*3);arc(25,0,tau,2,cyan,30);arc(9,0,tau,15+3*pulse,'white',40);
+function grad(stops,r){let g=c.createRadialGradient(0,0,0,0,0,r);stops.forEach(([p,v])=>g.addColorStop(p,v));return g}
+let metal=c.createConicGradient(.15,0,0);
+['#17232c','#97b8ca','#263441','#07111b','#698997','#19212d','#bcd4e0','#203342','#101721','#859cab','#111922','#17232c'].forEach((v,i)=>metal.addColorStop(i/11,v));
+arc(285,0,tau,2,metal);ring(281,240,4,.11,'#7699ac',angle);ring(281,24,10,.06,white,angle);
+ring(266,4,1,.8,'#7791a4',angle);ring(259,8,2,.32,white,-angle);
+ring(244,128,5,.4,'#4d7a91',angle);ring(246,16,8,.07,cyan,angle);
+arc(225,0,tau,1,white);arc(216,0,tau,15,metal);
+ring(203,32,35,.955,'#bad1da',-angle);ring(203,32,33,.91,metal,-angle+.005);ring(203,32,30,.87,'#040910b0',-angle+.009);
+c.save();c.rotate(-angle+tau/64);c.textAlign='center';c.font='bold 10px monospace';c.fillStyle=white;for(let i=0;i<32;i++){c.fillText(String(i+1).padStart(2,'0'),0,-200);c.rotate(tau/32)}c.restore();
+arc(180,0,tau,7,'#058cbc',28);arc(177,0,tau,2,white,12);ring(167,210,11,.51,white,angle*2);ring(167,42,19,.12,white,angle*2);
+arc(155,0,tau,6,metal);arc(150,0,tau,3,white,15);
+arc(125,0,tau,45,'#030914');
+let light=grad([[0,'#002341'],[.67,'#004064'],[.77,'#b2efff'],[.86,'white'],[.95,'#84c5dc'],[1,'#051321']],150);
+ring(125,15,43,.84,metal,angle);ring(125,15,39,.72,light,angle+.025);
+arc(102,0,tau,7,metal);
+c.save();c.scale(1+.018*pulse,1+.018*pulse);
+function triangle(r){c.beginPath();c.moveTo(-r*.866,-r/2);c.lineTo(r*.866,-r/2);c.lineTo(0,r);c.closePath();c.lineJoin='round'}
+triangle(124);c.fillStyle='#001428';c.fill();
+let crystal=grad([[0,'#fff'],[.45,'#83faff'],[.68,'#00ccff'],[.86,'#008bdc'],[1,'#003066']],145);
+for(let [w,col] of [[55,metal],[50,'#010912'],[35,'#033962'],[29,crystal],[14,'#b4fbff55']]){c.shadowBlur=w==29?32:0;c.shadowColor='#00caff';c.lineWidth=w;c.strokeStyle=col;c.stroke()}
+triangle(90);c.fillStyle=grad([[0,'white'],[.26,'#01bdff'],[.6,'#00578e'],[1,'#00091a']],90);c.fill();c.restore();
+arc(37,angle*5,angle*5+5,1,cyan);ring(31,30,4,.6,white,-angle*3);arc(22,0,tau,2,cyan,30);arc(9,0,tau,16+2*pulse,'white',40);
 }requestAnimationFrame(frame);
 function stop(){epoch++;if(rec){let old=rec;rec=null;old.abort()}synth?.cancel();setMode('READY')}
 function reply(a){$('#answer').textContent=a;$('#answer').scrollTop=0;setMode('READY');if(!audio)return;
