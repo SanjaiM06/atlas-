@@ -34,6 +34,12 @@ footer{height:46px;margin:4px 0;border:0;gap:18px}
 footer button,#voice{padding:8px;background:none;border:0;color:#9bdefd}
 footer small{flex:1;font:12px system-ui}
 @media(max-width:800px){aside{position:relative;width:100%;padding:0;border:none}aside:before,aside:after,section:before,section:after,h1:after,h1:before{display:none}canvas{width:min(92vw,52vh)}footer{gap:1px;flex-wrap:wrap;height:auto}footer small{order:4;flex-basis:100%;padding:6px}h1{font-size:16px}#voice{font-size:11px;padding:0}#clock{font-size:11px}#answer{font-size:15px}main{padding:0 2vw}.wave{gap:1px}}
+.orb{background:radial-gradient(ellipse at 40% 35%,#003041,transparent 43%),radial-gradient(ellipse at 65% 45%,#002143,transparent 50%),#010b18}
+.orb main{border-color:transparent;box-shadow:none}.orb main:before,.orb main:after,.orb section:before,.orb section:after,.orb h1:before,.orb h1:after{display:none}
+.orb aside{background:none;border:0;box-shadow:none}.orb aside:before,.orb aside:after{display:none}
+#switch{color:var(--c);border:1px solid #23607c}
+@media(max-width:550px){.orb aside{display:none}.orb section{min-height:0}.orb canvas{width:min(90vw,48vh)}}
+@media(max-height:440px) and (max-width:550px){.orb header,.orb .entry,.orb .wave,.orb #heard{display:none}.orb canvas{width:min(96vw,74vh)}.orb form{display:block;position:absolute;top:0;width:100%;height:54vh}.orb #mic{width:100%;height:100%;opacity:0}.orb canvas{width:min(96vw,54vh);cursor:pointer}.orb footer{font-size:9px}.orb footer button{padding:3px}.orb footer small{display:none}.orb #answer{font-size:13px;max-height:12vh}}
 </style>
 <main><header><h1>ATLAS</h1><time id=clock></time><button id=voice>◖ Audio on</button></header>
 <section><aside><h3>01 / QUICK COMMANDS</h3><button>System check</button><button>What time is it?</button><button>Flip a coin</button><button>Help</button></aside>
@@ -41,18 +47,66 @@ footer small{flex:1;font:12px system-ui}
 <aside><h3>02 / TELEMETRY</h3><div class=row>Network<span id=net></span></div><div class=row>Session<span id=uptime></span></div><div class=row>Commands<span id=count>00</span></div><div class=row>Timer<span id=timer>—</span></div></aside></section>
 <div id=state>READY</div><div id=heard></div><div id=answer role=status>ATLAS online. How can I help?</div>
 <form id=entry><div class=wave></div><button type=button id=mic aria-label="Speak" aria-pressed=false><svg width=25 height=26 viewBox="0 0 24 24" stroke=currentColor stroke-width=1.8 fill=none><rect x=9 y=2 width=6 height=13 rx=3 /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button><div class=wave></div></form><div class=entry><input form=entry aria-label="Command" placeholder="Type a command or tap the mic" maxlength=400 autocomplete=off><button form=entry id=send aria-label="Send">➤</button></div>
-<div id=mist></div><footer>ATLAS / 01<small>Voice recognition may send audio to your browser’s speech service.</small><button id=stop>Stop audio</button><button id=clear>Reset session</button></footer></main>
+<div id=mist></div><footer><button id=switch>Classic view</button><small>Voice recognition may send audio to your browser’s speech service.</small><button id=stop>Stop audio</button><button id=clear>Reset session</button></footer></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),cyan='#56e4ff',white='#def9ff',dark='#031020',synth=window.speechSynthesis,Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
 let start=Date.now(),due=0,num=0,mode='READY',rec=null,audio=!!synth,epoch=0,angle=0,last=0;
 function setMode(s){mode=s;$('#state').textContent=s;$('#mic').setAttribute('aria-pressed',!!rec)}
 const waves=[...document.querySelectorAll('.wave')].map(el=>Array.from({length:56},()=>el.appendChild(document.createElement('i'))));
+const display=matchMedia('(display-mode: fullscreen)');
+function view(orb){
+ document.body.classList.toggle('orb',orb);
+ $('#switch').textContent=orb?'Classic view':'Orb view';
+ $('canvas').ariaLabel=orb?'Animated energy sphere':'Animated triangular reactor';
+}
+function autoView(){view(!(document.fullscreenElement||display.matches))}
+$('#switch').onclick=()=>view(!document.body.classList.contains('orb'));
+document.addEventListener('fullscreenchange',autoView);
+display.addEventListener('change',autoView);autoView();
+const dots=Array.from({length:950},()=>[Math.random()*6.283,Math.acos(2*Math.random()-1),Math.random()]);
+function sphere(t){
+ c.save();
+ const s=mode==='READY'?1+.009*Math.sin(t*2):1+.04*Math.sin(t*8);
+ c.scale(s,s);
+ const grad=c.createLinearGradient(-210,-80,210,80);
+ grad.addColorStop(0,'#00ffde');grad.addColorStop(.45,'#42faff');grad.addColorStop(1,'#008aff');
+ function glow(x,y,r,rgb,power){
+ let b=c.createRadialGradient(x,y,0,x,y,r);
+ b.addColorStop(0,'rgba('+rgb+','+power+')');b.addColorStop(1,'rgba('+rgb+',0)');
+ c.fillStyle=b;c.fillRect(x-r,y-r,2*r,2*r)}
+ c.globalCompositeOperation='lighter';
+ glow(-137,-115,170,'0,255,216',.38);glow(154,95,146,'0,126,255',.6);
+ c.globalCompositeOperation='source-over';
+ const disk=c.createRadialGradient(0,0,0,0,0,230);
+ for(const [p,v] of [[0,'#011124'],[.78,'#001c3a'],[.97,'#01436b'],[1,'#079ba9']])disk.addColorStop(p,v);
+ c.beginPath();c.arc(0,0,230,0,Math.PI*2);c.fillStyle=disk;c.fill();c.strokeStyle=grad;c.lineWidth=1.5;c.stroke();
+ c.globalCompositeOperation='lighter';c.fillStyle=grad;
+ for(let [a,b,k] of dots){
+ let r=229*Math.sin(b),u=a+t*.18;c.globalAlpha=.16+.65*k*k;
+ c.fillRect(r*Math.cos(u),229*Math.cos(b),k*2+.35,k*2+.35)}
+ c.strokeStyle=grad;
+ for(let n=0;n<5;n++){
+ let tilt=n*1.17+t*.15,co=Math.cos(tilt),si=Math.sin(tilt);
+ for(let j=0;j<15;j++){
+ let f=j/14;c.beginPath();
+ for(let i=0;i<=100;i++){
+ let a=i*Math.PI/100,x=230*Math.cos(a),r=230*Math.sin(a),
+ y=r*Math.sin(2.15*a+n*2.5+t*.65+f*.8)*(.75+.18*Math.cos(a*4+t+n)+.06*f);
+ c.lineTo(x*co-y*si,x*si+y*co)}
+ if(!j){c.save();c.lineWidth=10;c.globalAlpha=.15;c.stroke();c.restore()}
+ c.lineWidth=j===0?1.5:1.2;c.globalAlpha=j===0?.8:.24+.17*Math.sin(f*6);c.stroke()
+ }}
+ c.globalAlpha=1;
+ glow(-153,-154,72,'0,255,200',.8);glow(160,145,68,'0,158,255',.85);
+ for(let a of [3.9,1.95,.65,-.38])glow(227*Math.cos(a),227*Math.sin(a),19,'151,255,255',.94);
+ c.restore()
+}
 function frame(t){
-requestAnimationFrame(frame);if(t-last<32)return;
+requestAnimationFrame(frame);if(t-last<38)return;
 waves.forEach((bars,k)=>bars.forEach((b,i)=>{let x=i-28;b.style.height=2+Math.exp(-x*x/230)*Math.abs(Math.sin(i*3.7+t/320+k)*Math.cos(i*.21-t/570))*(mode=='READY'?24:44)+'px'}))
 angle+=Math.min(60,t-last)*(mode=='READY'?.00011:.0006);last=t;
 let tau=2*Math.PI,pulse=(1+Math.sin(t/(mode=='READY'?650:92)))/2;
-c.setTransform(2,0,0,2,600,600);c.clearRect(-300,-300,600,600);
+c.setTransform(2,0,0,2,600,600);c.clearRect(-300,-300,600,600);if(document.body.classList.contains("orb"))return sphere(angle*3);
 function arc(r,a,b,w,color,glow=0){c.beginPath();c.strokeStyle=color;c.lineWidth=w;c.shadowBlur=glow;c.shadowColor=cyan;c.arc(0,0,r,a,b);c.stroke();c.shadowBlur=0}
 function ring(r,n,w,ratio,col,offset=0){for(let i=0;i<n;i++)arc(r,offset+i*tau/n,offset+(i+ratio)*tau/n,w,col)}
 let bg=c.createRadialGradient(0,0,5,0,0,290);bg.addColorStop(0,'#15b9ff88');bg.addColorStop(.68,'#0c648c44');bg.addColorStop(1,'#00111c00');c.fillStyle=bg;c.fillRect(-300,-300,600,600);
@@ -107,7 +161,7 @@ r.onresult=e=>{if(rec===r){rec=null;command(e.results[0][0].transcript)}};
 r.onerror=e=>{if(rec===r){$('#mist').textContent='Microphone: '+e.error+'. Check browser permissions or type instead.';rec=null;setMode('READY')}};
 r.onend=()=>{if(rec===r){rec=null;setMode('READY')}};
 try{r.start()}catch{stop();$('#mist').textContent='Voice unavailable. Type a command instead.'}};
-function sound(){$('#voice').textContent=audio?'◖ Audio on':'Audio off';$('#voice').disabled=!synth}sound();
+$('canvas').onclick=()=>{if(document.body.classList.contains('orb'))$('#mic').click()};function sound(){$('#voice').textContent=audio?'◖ Audio on':'Audio off';$('#voice').disabled=!synth}sound();
 $('#voice').onclick=()=>{stop();audio=!audio;sound()};$('#stop').onclick=stop;
 $('#clear').onclick=()=>{stop();due=num=0;start=Date.now();$('#count').textContent='00';$('#heard').textContent=$('#mist').textContent=$('input').value='';$('#answer').textContent='ATLAS online. How can I help?'};
 function tick(){let now=Date.now();$('#clock').textContent=new Date().toLocaleTimeString('en-GB');$('#net').textContent=navigator.onLine?'Online':'Offline';$('#uptime').textContent=new Date(now-start).toISOString().slice(11,19);if(due&&now>=due){due=0;stop();reply('Time’s up!')}$('#timer').textContent=due?Math.ceil((due-now)/1000)+' s':'—'}tick();setInterval(tick,250)
