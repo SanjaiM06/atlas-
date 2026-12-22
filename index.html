@@ -40,13 +40,14 @@ footer small{flex:1;font:12px system-ui}
 #switch{color:var(--c);border:1px solid #23607c}
 @media(max-width:550px){.orb aside{display:none}.orb section{min-height:0}.orb canvas{width:min(90vw,48vh)}}
 @media(max-height:440px) and (max-width:550px){.orb header,.orb .entry,.orb .wave,.orb #heard{display:none}.orb canvas{width:min(96vw,74vh)}.orb form{display:block;position:absolute;top:0;width:100%;height:54vh}.orb #mic{width:100%;height:100%;opacity:0}.orb canvas{width:min(96vw,54vh);cursor:pointer}.orb footer{font-size:9px}.orb footer button{padding:3px}.orb footer small{display:none}.orb #answer{font-size:13px;max-height:12vh}}
+#models{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:5px}select,#pass{background:#061624;color:#aff5ff;border:1px solid #28556b;font:13px monospace;padding:7px;border-radius:5px;flex:none;max-width:95%}#info{display:block;max-width:95%;margin:auto}#models a{color:var(--c);align-self:center}#heard{max-height:60px;overflow:auto}#answer{user-select:text}
 </style>
 <main><header><h1>ATLAS</h1><time id=clock></time><button id=voice>◖ Audio on</button></header>
 <section><aside><h3>01 / QUICK COMMANDS</h3><button>System check</button><button>What time is it?</button><button>Flip a coin</button><button>Help</button></aside>
 <canvas width=1200 height=1200 aria-label="Animated triangular reactor"></canvas>
 <aside><h3>02 / TELEMETRY</h3><div class=row>Network<span id=net></span></div><div class=row>Session<span id=uptime></span></div><div class=row>Commands<span id=count>00</span></div><div class=row>Timer<span id=timer>—</span></div></aside></section>
 <div id=state>READY</div><div id=heard></div><div id=answer role=status>ATLAS online. How can I help?</div>
-<form id=entry><div class=wave></div><button type=button id=mic aria-label="Speak" aria-pressed=false><svg width=25 height=26 viewBox="0 0 24 24" stroke=currentColor stroke-width=1.8 fill=none><rect x=9 y=2 width=6 height=13 rx=3 /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button><div class=wave></div></form><div class=entry><input form=entry aria-label="Command" placeholder="Type a command or tap the mic" maxlength=400 autocomplete=off><button form=entry id=send aria-label="Send">➤</button></div>
+<form id=entry><div class=wave></div><button type=button id=mic aria-label="Speak" aria-pressed=false><svg width=25 height=26 viewBox="0 0 24 24" stroke=currentColor stroke-width=1.8 fill=none><rect x=9 y=2 width=6 height=13 rx=3 /><path d="M5 11a7 7 0 0 0 14 0M12 18v4M9 22h6"/></svg></button><div class=wave></div></form><div id=models><select id=model aria-label="Assistant mode"><option value=commands>Built-in commands</option><option value=local>Mistral 7B · Ollama</option><option value=auto>Auto · Cloud</option><option value=small>Mistral Small · Chat</option><option value=large>Mistral Large · Reasoning</option><option value=code>Codestral · Code</option></select><input hidden type=password id=pass placeholder="ATLAS access code" aria-label="ATLAS access code" autocomplete=off><a href="https://github.com/SanjaiM06/atlas-#setup" target=_blank rel=noopener>Setup</a></div><small id=info></small><div class=entry><input form=entry aria-label="Command" placeholder="Type a command or tap the mic" maxlength=4000 autocomplete=off><button form=entry id=send aria-label="Send">➤</button></div>
 <div id=mist></div><footer><button id=switch>Classic view</button><small>Voice recognition may send audio to your browser’s speech service.</small><button id=stop>Stop audio</button><button id=clear>Reset session</button></footer></main>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas').getContext('2d'),cyan='#56e4ff',white='#def9ff',dark='#031020',synth=window.speechSynthesis,Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -133,25 +134,65 @@ for(let [w,col] of [[55,metal],[50,'#010912'],[35,'#033962'],[29,crystal],[14,'#
 triangle(90);c.fillStyle=grad([[0,'white'],[.26,'#01bdff'],[.6,'#00578e'],[1,'#00091a']],90);c.fill();c.restore();
 arc(37,angle*5,angle*5+5,1,cyan);ring(31,30,4,.6,white,-angle*3);arc(22,0,tau,2,cyan,30);arc(9,0,tau,16+2*pulse,'white',40);
 }requestAnimationFrame(frame);
-function stop(){epoch++;if(rec){let old=rec;rec=null;old.abort()}synth?.cancel();setMode('READY')}
+let pending,historyByMode={}
+const model=$('#model'),pass=$('#pass')
+function routeFor(q){
+ if(model.value!=='auto')return model.value
+ if(/\b(code|debug|coding|python|java|javascript|typescript|sql|function|html|css|programming|c\+\+|script|compile|refactor)\b/i.test(q))return 'code'
+ if(q.length>220||/\b(compare|analyse|analyze|reason|prove|evaluate|complex|strategy|tradeoffs|step by step)\b/i.test(q))return 'large'
+ return 'small'
+}
+function describe(){
+ const cloud=!['commands','local'].includes(model.value)
+ pass.hidden=!cloud
+ $('#info').textContent=cloud?'Cloud · Mistral receives your prompt and up to 3 recent turns in this mode. API charges may apply.':model.value==='local'?'Local · Ollama on this device. Use typed input for offline privacy.':'Built-in commands only'
+}
+model.onchange=()=>{stop();describe();$('#answer').textContent='Ready.';$('#heard').textContent=''}
+describe()
+async function ask(prompt){
+ const route=routeFor(prompt),local=route==='local',key=model.value
+ const name={small:'Mistral Small',large:'Mistral Large',code:'Codestral',local:'Mistral 7B'}[route]
+ const history=historyByMode[key]||[],controller=new AbortController()
+ pending=controller
+ const timeout=setTimeout(()=>controller.abort(),local?120000:55000)
+ setMode('THINKING')
+ $('#answer').textContent=name+' …'
+ try{
+ const response=await fetch(local?'http://127.0.0.1:11434/api/chat':'/api/chat',{
+ method:'POST',signal:controller.signal,redirect:'error',
+ headers:local?{'Content-Type':'application/json'}:{'Content-Type':'application/json',Authorization:'Bearer '+pass.value.trim()},
+ body:JSON.stringify(local?{model:'mistral:7b',stream:false,messages:[...history,{role:'user',content:prompt}]}:{route,prompt,history})})
+ const data=await response.json()
+ if(pending!==controller)return
+ const answer=local?data.message?.content:data.answer
+ if(!response.ok||!answer){$('#answer').textContent=data.error||'No answer. Check setup.';setMode('READY');return}
+ historyByMode[key]=[...history,{role:'user',content:prompt},{role:'assistant',content:answer.slice(0,4000)}].slice(-6)
+ $('#heard').textContent=name+' · '+prompt
+ reply(answer)
+ }catch{
+ if(pending===controller){setMode('READY');$('#answer').textContent=local?'Cannot reach Ollama. Check mistral:7b and local network permissions. See setup.':'Cloud unavailable. Use the hosted ATLAS page or retry.'}
+ }finally{clearTimeout(timeout);if(pending===controller)pending=null}
+}
+function stop(){if(pending){pending.abort();pending=null;$('#answer').textContent='Cancelled.'}epoch++;if(rec){let old=rec;rec=null;old.abort()}synth?.cancel();setMode('READY')}
 function reply(a){$('#answer').textContent=a;$('#answer').scrollTop=0;setMode('READY');if(!audio)return;
 let u=new SpeechSynthesisUtterance(a),token=++epoch;u.lang='en-US';u.onstart=()=>{if(token==epoch)setMode('SPEAKING')};u.onend=u.onerror=()=>{if(token==epoch)setMode('READY')};synth.speak(u)}
 function command(raw){
-if(!raw.trim())return;stop();$('#mist').textContent='';$('#heard').textContent='You · '+raw;$('input').value='';$('#count').textContent=String(++num).padStart(2,'0');
+if(!raw.trim())return;stop();$('#mist').textContent='';$('#heard').textContent='You · '+raw;$('.entry input').value='';$('#count').textContent=String(++num).padStart(2,'0');
 let q=raw.toLowerCase().trim().replace(/^(hey )?atlas[, ]*/,'').replace(/[?.!]$/,''),m;
 if(/cancel timer|stop timer/.test(q)){due=0;return reply('Timer cleared.')}
 if(m=q.match(/^(?:set (?:a )?timer (?:for )?|timer |set a )(\d+)\s*(seconds?|minutes?|hours?)(?: timer)?$/)){
 let n=+m[1]*({s:1,m:60,h:3600}[m[2][0]]);if(n<1||n>86400)return reply('Choose between one second and 24 hours.');due=Date.now()+n*1000;return reply('Timer set for '+m[1]+' '+m[2]+'. Keep this tab open.')}
-if(/\btime\b/.test(q))return reply(new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
-if(/\b(date|day)\b/.test(q))return reply(new Date().toLocaleDateString([],{dateStyle:'full'}));
-if(q.includes('coin'))return reply(Math.random()<.5?'Heads':'Tails');
-if(q.includes('dice')||q.includes('roll a die'))return reply('You rolled '+(1+Math.floor(Math.random()*6)));
+if(/^(what time is it|time|what is the time)$/.test(q))return reply(new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}));
+if(/^(today.s date|date|what day is it|what is today.s date)$/.test(q))return reply(new Date().toLocaleDateString([],{dateStyle:'full'}));
+if(/^(flip a coin|coin)$/.test(q))return reply(Math.random()<.5?'Heads':'Tails');
+if(/^(roll a die|roll dice|dice)$/.test(q))return reply('You rolled '+(1+Math.floor(Math.random()*6)));
 if(q=='system check')return reply('Browser '+(navigator.onLine?'online':'offline')+'. Speech input '+(Rec?'supported':'unavailable')+'. Audio '+(audio?'on':'off')+'.');
 if(m=q.match(/^(?:what is |calculate )?(-?\d+(?:\.\d+)?)\s*(plus|minus|times|divided by|[+*/x-])\s*(-?\d+(?:\.\d+)?)$/)){
 let a=+m[1],b=+m[3],op=m[2],v=['plus','+'].includes(op)?a+b:['minus','-'].includes(op)?a-b:['times','x','*'].includes(op)?a*b:a/b;return reply(Number.isFinite(v)?String(+v.toPrecision(12)):'That result is undefined.')}
+if(model.value!=='commands'&&q!=='help')return ask(raw.trim());
 if(/^(hey|hi|hello|who are you|)$/.test(q))return reply('Hello, I’m Atlas. Try asking me to roll a die.');
 reply('Try “What time is it?”, “Today’s date”, “12 times 8”, “Set a timer for 10 seconds”, “Cancel timer”, or “Flip a coin”. This prototype uses built-in commands.')}
-$('form').onsubmit=e=>{e.preventDefault();command($('input').value)};
+$('form').onsubmit=e=>{e.preventDefault();command($('.entry input').value)};
 document.querySelectorAll('aside button').forEach(b=>b.onclick=()=>command(b.textContent));
 $('#mic').onclick=()=>{
 if(rec)return stop();stop();$('#mist').textContent='';
@@ -163,6 +204,6 @@ r.onend=()=>{if(rec===r){rec=null;setMode('READY')}};
 try{r.start()}catch{stop();$('#mist').textContent='Voice unavailable. Type a command instead.'}};
 $('canvas').onclick=()=>{if(document.body.classList.contains('orb'))$('#mic').click()};function sound(){$('#voice').textContent=audio?'◖ Audio on':'Audio off';$('#voice').disabled=!synth}sound();
 $('#voice').onclick=()=>{stop();audio=!audio;sound()};$('#stop').onclick=stop;
-$('#clear').onclick=()=>{stop();due=num=0;start=Date.now();$('#count').textContent='00';$('#heard').textContent=$('#mist').textContent=$('input').value='';$('#answer').textContent='ATLAS online. How can I help?'};
+$('#clear').onclick=()=>{stop();historyByMode={};pass.value='';due=num=0;start=Date.now();$('#count').textContent='00';$('#heard').textContent=$('#mist').textContent=$('.entry input').value='';$('#answer').textContent='ATLAS online. How can I help?'};
 function tick(){let now=Date.now();$('#clock').textContent=new Date().toLocaleTimeString('en-GB');$('#net').textContent=navigator.onLine?'Online':'Offline';$('#uptime').textContent=new Date(now-start).toISOString().slice(11,19);if(due&&now>=due){due=0;stop();reply('Time’s up!')}$('#timer').textContent=due?Math.ceil((due-now)/1000)+' s':'—'}tick();setInterval(tick,250)
 </script></html>
