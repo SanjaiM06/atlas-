@@ -8,7 +8,7 @@ module.exports=async function handler(req,res){
   res.setHeader('Cache-Control','no-store')
   const fail=(status,error)=>res.status(status).json({error})
   if(req.method!=='POST')return fail(405,'Use POST.')
-  const {MISTRAL_API_KEY:key,ATLAS_ACCESS_CODE:code}=process.env
+  const {mstrl_5AwKanpuOEzRUwLNGZUGvaI29q45igvu_30Tsm7:key,ATLAS_ACCESS_CODE:sanjusamson}=process.env
   if(!key||!code||code.length<20)return fail(503,'Cloud setup pending. Configure MISTRAL_API_KEY and ATLAS_ACCESS_CODE in Vercel and redeploy.')
   if(req.headers.authorization!=='Bearer '+code)return fail(401,'Enter your private ATLAS access code.')
   const {route,prompt,history=[]}=req.body||{}
